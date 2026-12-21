@@ -1,0 +1,13 @@
+[PASS] "123"
+[PASS] "-45"
+[PASS] "+8"
+[PASS] "  123  "
+[PASS] ""
+[PASS] "123abc"
+[PASS] "+"
+[PASS] "2147483648"
+[PASS] "-2147483649"
+
+Test Summary
+Passed: 9
+Failed: 0
