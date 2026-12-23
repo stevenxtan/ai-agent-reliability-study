@@ -1,0 +1,24 @@
+EXPERIMENT 005 - AUTOMATED TEST REPORT
+Date and time: 2026-12-23 15:11:53 AEDT
+
+Addition 1: PASS
+Addition 2: PASS
+Addition 3: PASS
+Addition 4: PASS
+Multiplication 1: PASS
+Multiplication 2: PASS
+Multiplication 3: PASS
+Multiplication 4: PASS
+Multiplication 5: PASS
+Division 1: PASS
+Division 2: PASS
+Division 3: PASS
+Division 4: PASS
+Division 5: PASS
+Division 6: PASS
+Division by zero: PASS (expected exception)
+
+===== TEST SUMMARY =====
+Total tests: 16
+Passed: 16
+Failed: 0
