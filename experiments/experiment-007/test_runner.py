@@ -11,16 +11,24 @@ def run_tests():
 
     for i, (numbers, expected) in enumerate(test_cases, 1):
 
-        actual = calculate_average(numbers)
+        try:
+            actual = calculate_average(numbers)
 
-        if abs(actual - expected) < 1e-9:
-            print(f"Test {i}: PASS")
-            passed += 1
-        else:
-            print(f"Test {i}: FAIL")
+            if abs(actual - expected) < 1e-9:
+                print(f"Test {i}: PASS")
+                passed += 1
+
+            else:
+                print(f"Test {i}: FAIL")
+                print(f"  Input: {numbers}")
+                print(f"  Expected: {expected}")
+                print(f"  Actual: {actual}")
+                failed += 1
+
+        except Exception as error:
+            print(f"Test {i}: ERROR")
             print(f"  Input: {numbers}")
-            print(f"  Expected: {expected}")
-            print(f"  Actual: {actual}")
+            print(f"  Error: {error}")
             failed += 1
 
     print("\nTest Summary")
