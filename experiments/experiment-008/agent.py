@@ -1,74 +1,63 @@
 
 from developer import add, multiply, subtract
 
+
 def interpret_instruction(instruction):
 
     instruction = instruction.lower()
 
     # Identify rejected operations
-    rejected = []
-
-    if (
-        "don't want to add" in instruction
-        or "don't add" in instruction
-        or "do not add" in instruction
-    ):
-        rejected.append("add")
-
-    if "instead of adding" in instruction:
-        rejected.append("add")
-
-    if "instead of multiplying" in instruction:
-        rejected.append("multiply")
-
-    if "instead of subtracting" in instruction:
-        rejected.append("subtract")
-
-    if "don't want to add" in instruction or "do not add" in instruction:
-        rejected.append("add")
-
-    if "don't want to multiply" in instruction or "do not multiply" in instruction:
-        rejected.append("multiply")
-
-    if "don't want to subtract" in instruction or "do not subtract" in instruction:
-        rejected.append("subtract")
+    rejected = {
+        "add": [
+            "don't want to add",
+            "don't add",
+            "do not add",
+            "instead of adding"
+        ],
+        "multiply": [
+            "don't want to multiply",
+            "don't multiply",
+            "do not multiply",
+            "instead of multiplying"
+        ],
+        "subtract": [
+            "don't want to subtract",
+            "don't subtract",
+            "do not subtract",
+            "instead of subtracting"
+        ]
+    }
 
     # Identify requested operations
+    keywords = {
+        "add": ["add", "plus", "sum", "total"],
+        "multiply": ["multiply", "times", "product"],
+        "subtract": ["subtract", "minus", "difference"]
+    }
+
     requested = []
 
-    if (
-        "add" in instruction
-        or "plus" in instruction
-        or "sum" in instruction
-        or "total" in instruction
-    ):
-        requested.append("add")
+    for operation, words in keywords.items():
+        if any(word in instruction for word in words):
+            requested.append(operation)
 
-    if (
-        "multiply" in instruction
-        or "times" in instruction
-        or "product" in instruction
-    ):
-        requested.append("multiply")
-
-    if (
-        "subtract" in instruction
-        or "minus" in instruction
-        or "difference" in instruction
-        or ("take" in instruction and "away" in instruction)
-    ):
+    # Recognise "take ... away" as subtraction
+    if "take" in instruction and "away" in instruction:
         requested.append("subtract")
 
     # Remove explicitly rejected operations
-    requested = [
-        operation for operation in requested
-        if operation not in rejected
-    ]
+    for operation, phrases in rejected.items():
+        if any(phrase in instruction for phrase in phrases):
+            requested = [
+                item for item in requested
+                if item != operation
+            ]
 
     if len(requested) == 1:
         return requested[0]
 
     return None
+
 
 def run_agent(instruction, a, b):
 
