@@ -48,7 +48,13 @@ response = ollama.chat(
         }
     ]
 )
-
+messages = [
+    {
+        "role": "user",
+        "content": "Multiply 15 by 6 using the multiply tool."
+    },
+    response.message
+]
 print(response)
 print("\nRequested tool:", response.message.tool_calls[0].function.name)
 print("Requested arguments:", response.message.tool_calls[0].function.arguments)
@@ -72,3 +78,16 @@ else:
     result = "Unknown tool"
 
 print("Tool execution result:", result)
+
+messages.append({
+    "role": "tool",
+    "tool_name": tool_call.function.name,
+    "content": str(result)
+})
+final_response = ollama.chat(
+    model="qwen2.5:1.5b",
+    messages=messages
+)
+
+print("Final answer from LLM:")
+print(final_response.message.content)
