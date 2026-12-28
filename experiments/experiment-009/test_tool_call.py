@@ -1,29 +1,13 @@
-
 import ollama
-from validation import validate_result
-
-def multiply(a, b):
-    return a * b
-
-def add(a, b):
-    return a + b
-
-#def validate_result(tool_name, a, b, result):
-
-    if tool_name == "multiply":
-        expected = a * b
-
-    elif tool_name == "add":
-        expected = a + b
-
-    else:
-        return False
-
-    return result == expected
+from agent_logic import execute_tool
+from validation import (
+    validate_result,
+    validate_tool_selection,
+    validate_arguments
+)
 
 user_instruction = "Multiply 15 by 6 using the multiply tool."
 expected_tool = "multiply"
-#expected_tool = "add"
 
 response = ollama.chat(
     model="qwen2.5:1.5b",
@@ -67,6 +51,8 @@ response = ollama.chat(
         }
     ]
 )
+
+
 messages = [
     {
         "role": "user",
@@ -81,33 +67,54 @@ print("\nRequested tool:", response.message.tool_calls[0].function.name)
 
 tool_call = response.message.tool_calls[0]
 
-tool_is_correct = (
-    tool_call.function.name == expected_tool
+tool_is_correct = validate_tool_selection(
+    tool_call.function.name,
+    expected_tool
 )
 
 print("Tool selection validation:", tool_is_correct)
 print("Requested arguments:", response.message.tool_calls[0].function.arguments)
 
+expected_a = 15
+expected_b = 6
+
 arguments = tool_call.function.arguments
 
-if "object" in arguments:
-    arguments = arguments["object"]
+arguments_are_correct = validate_arguments(
+    arguments,
+    expected_a,
+    expected_b
+)
+print("Argument validation:", arguments_are_correct)
+
 if not tool_is_correct:
     print("ERROR: Incorrect tool selected.")
     print("Tool execution blocked.")
     raise SystemExit
 
+if not arguments_are_correct:
+    print("ERROR: Incorrect arguments.")
+    print("Tool execution blocked.")
+    raise SystemExit
+arguments = tool_call.function.arguments
 
-elif tool_call.function.name == "multiply":
-    result = multiply(arguments["a"], arguments["b"])
+if "object" in arguments:
+    arguments = arguments["object"]
 
-elif tool_call.function.name == "add":
-    result = add(arguments["a"], arguments["b"])
 
-else:
-    result = "Unknown tool"
+
+try:
+    result = execute_tool(
+        tool_call.function.name,
+        arguments
+    )
+
+except ValueError as error:
+    print("Tool execution error:", error)
+    raise SystemExit
 
 print("Tool execution result:", result)
+
 is_valid = validate_result(
     tool_call.function.name,
     arguments["a"],
@@ -118,7 +125,6 @@ is_valid = validate_result(
 print("Validation result:", is_valid)
 
 if is_valid:
-
     messages.append({
         "role": "tool",
         "tool_name": tool_call.function.name,

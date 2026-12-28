@@ -1,8 +1,10 @@
 
 import pytest
-from validation import validate_result
-
-
+from validation import (
+    validate_result,
+    validate_tool_selection,
+    validate_arguments
+)
 @pytest.mark.parametrize(
     "a, b, result, expected",
     [
@@ -38,3 +40,58 @@ def test_unknown_tool(tool_name):
 def test_multiplication(a, b, result, expected):
     is_valid = validate_result("multiply", a, b, result)
     assert is_valid == expected
+
+
+def test_correct_tool_selection():
+
+    assert validate_tool_selection("multiply", "multiply") is True
+
+
+def test_incorrect_tool_selection():
+
+    assert validate_tool_selection("add", "multiply") is False
+
+
+def test_unknown_tool_selection():
+
+    assert validate_tool_selection("divide", "multiply") is False
+
+def test_correct_arguments():
+
+    assert validate_arguments(
+        {"a": 15, "b": 6}, 15, 6
+    ) is True
+
+
+def test_incorrect_arguments():
+
+    assert validate_arguments(
+        {"a": 15, "b": 7}, 15, 6
+    ) is False
+
+
+def test_missing_argument():
+
+    assert validate_arguments(
+        {"a": 15}, 15, 6
+    ) is False
+
+def test_arguments_not_dictionary():
+
+    assert validate_arguments(
+        [15, 6], 15, 6
+    ) is False
+
+
+def test_arguments_with_extra_field():
+
+    assert validate_arguments(
+        {"a": 15, "b": 6, "c": 10}, 15, 6
+    ) is False
+
+
+def test_arguments_with_boolean():
+
+    assert validate_arguments(
+        {"a": True, "b": 6}, 15, 6
+    ) is False
